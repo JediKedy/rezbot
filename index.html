@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="az" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RezBot | İntellektual Tibbi Sınaq</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = { 
+            darkMode: 'class',
+            theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } }
+        }
+    </script>
+    <style>
+        .hide { display: none !important; }
+        .glass { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+        .animate-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #6366f1; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 min-h-screen font-sans transition-colors duration-300">
+
+    <nav class="fixed top-0 z-50 w-full border-b border-zinc-100 dark:border-zinc-900 bg-white/70 dark:bg-zinc-950/70 glass">
+        <div class="max-w-4xl mx-auto px-6 h-16 flex justify-between items-center">
+            <div onclick="goHome()" class="flex items-center gap-2 cursor-pointer group">
+                <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center shadow-lg shadow-indigo-500/20 group-hover:rotate-12 transition-transform">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                    </svg>
+                </div>
+                <span class="text-xl font-black tracking-tighter uppercase">Rez<span class="text-indigo-600">Bot</span></span>
+            </div>
+            
+            <button id="dark-mode-toggle" class="w-10 h-10 flex items-center justify-center rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 hover:border-indigo-500 transition-all">
+                <span class="dark:hidden text-zinc-600 text-lg">🌙</span>
+                <span class="hidden dark:block text-yellow-400 text-lg">☀️</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="max-w-4xl mx-auto px-6 pt-24 pb-12">
+        
+        <div id="resume-alert" class="hide animate-in mb-8 p-6 bg-indigo-600 text-white rounded-3xl flex items-center justify-between shadow-xl shadow-indigo-500/20">
+            <div>
+                <h4 class="font-bold text-sm uppercase tracking-widest mb-1">Davam et</h4>
+                <p class="text-xs text-indigo-100 italic">Yarımçıq qalan sınağınız mövcuddur.</p>
+            </div>
+            <button onclick="resumeQuiz()" class="px-6 py-3 bg-white text-indigo-600 rounded-2xl text-[10px] font-black uppercase hover:scale-105 transition-all">Sınağa dön</button>
+        </div>
+
+        <section id="setup-area" class="space-y-12 animate-in">
+            <div class="text-center max-w-xl mx-auto space-y-4">
+                <h2 id="menu-title" class="text-4xl md:text-5xl font-black tracking-tight leading-none">İntellektual <span class="text-indigo-600 italic">Sınaqlar</span></h2>
+                <p class="text-zinc-500 dark:text-zinc-400 font-medium text-sm">Tibbi biliklərinizi RezBot-un sürətli sual-cavab modulu ilə təkmilləşdirin.</p>
+            </div>
+            
+            <div id="buttons-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                </div>
+            
+            <button id="main-back-btn" onclick="renderCategories()" class="hide flex items-center justify-center gap-2 w-full py-6 text-zinc-400 hover:text-indigo-600 font-bold transition-all uppercase tracking-[0.2em] text-[10px]">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M11 17l-5-5m0 0l5-5m-5 5h12"/></svg>
+                Geri qayıt
+            </button>
+        </section>
+
+        <section id="quiz-area" class="hide space-y-8 animate-in">
+            <div class="grid grid-cols-3 gap-3 bg-zinc-50/50 dark:bg-zinc-900/50 p-6 rounded-[2rem] border border-zinc-100 dark:border-zinc-800">
+                <div class="text-center">
+                    <p class="text-[9px] uppercase font-black text-emerald-500 mb-1">Düzgün</p>
+                    <p id="correct-count" class="text-3xl font-black tabular-nums">0</p>
+                </div>
+                <div class="text-center border-x border-zinc-200 dark:border-zinc-800">
+                    <p class="text-[9px] uppercase font-black text-rose-500 mb-1">Səhv</p>
+                    <p id="incorrect-count" class="text-3xl font-black tabular-nums">0</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-[9px] uppercase font-black text-indigo-600 mb-1">Tərəqqi</p>
+                    <p id="progress-percent" class="text-3xl font-black tabular-nums text-indigo-600">0%</p>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-zinc-900/50 rounded-[2.5rem] shadow-2xl overflow-hidden border border-zinc-100 dark:border-zinc-800">
+                <div class="h-2 w-full bg-zinc-100 dark:bg-zinc-800">
+                    <div id="progress-bar" class="h-full bg-indigo-600 shadow-[0_0_15px_rgba(99,102,241,0.5)] transition-all duration-700" style="width: 0%"></div>
+                </div>
+                
+                <div class="p-8 md:p-12 space-y-10">
+                    <div class="flex justify-between items-center">
+                        <span id="q-number-label" class="px-5 py-2 bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400 rounded-full text-[10px] font-black uppercase tracking-[0.2em]">SUAL 1</span>
+                        
+                        <button onclick="toggleJumpModal(true)" class="flex items-center gap-2 px-4 py-2 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-600 hover:text-white rounded-xl transition-all font-black group">
+                            <span class="text-[10px] uppercase font-bold tracking-widest">Sual seç</span>
+                        </button>
+                    </div>
+
+                    <div id="image-container" class="flex justify-center rounded-3xl overflow-hidden animate-in"></div>
+                    <h3 id="question-text" class="text-xl md:text-2xl font-bold leading-relaxed text-zinc-800 dark:text-zinc-100"></h3>
+                    <div id="options-container" class="grid grid-cols-1 gap-4"></div>
+                </div>
+
+                <div class="p-6 md:p-8 flex items-center justify-between gap-4 border-t border-zinc-100 dark:border-zinc-800">
+                    <button onclick="prevQuestion()" class="flex-1 py-5 bg-zinc-50 dark:bg-zinc-800 text-zinc-400 rounded-2xl font-black text-xs tracking-widest hover:text-indigo-600 transition-all active:scale-95">GERİ</button>
+                    <button onclick="goHome()" class="p-4 text-zinc-300 hover:text-rose-500 transition-colors">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    </button>
+                    <button onclick="nextQuestion()" class="flex-1 py-5 bg-indigo-600 text-white rounded-2xl font-black text-xs tracking-widest hover:bg-indigo-700 shadow-xl shadow-indigo-500/20 transition-all active:scale-95">İİRƏLİ</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="result-area" class="hide max-w-md mx-auto animate-in text-center">
+            <div class="bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 rounded-[3rem] p-12 shadow-2xl">
+                <div class="w-20 h-20 bg-indigo-600 rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-xl shadow-indigo-500/30">
+                    <svg class="h-10 w-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                </div>
+                <h2 class="text-3xl font-black mb-10 tracking-tighter">SINAQ <span class="text-indigo-600">BİTDİ</span></h2>
+                <div class="grid grid-cols-2 gap-4 mb-10">
+                    <div class="bg-emerald-50 dark:bg-emerald-900/20 p-6 rounded-3xl">
+                        <p class="text-[9px] text-emerald-600 dark:text-emerald-400 font-black uppercase mb-1">Düzgün</p>
+                        <p id="final-correct" class="text-4xl font-black text-emerald-600 dark:text-emerald-400">0</p>
+                    </div>
+                    <div class="bg-rose-50 dark:bg-rose-900/20 p-6 rounded-3xl">
+                        <p class="text-[9px] text-rose-600 dark:text-rose-400 font-black uppercase mb-1">Səhv</p>
+                        <p id="final-incorrect" class="text-4xl font-black text-rose-600 dark:text-rose-400">0</p>
+                    </div>
+                </div>
+                <button onclick="goHome()" class="w-full py-5 bg-indigo-600 text-white rounded-3xl font-black uppercase text-xs tracking-[0.2em] shadow-xl hover:scale-105 transition-all">Yenidən Başla</button>
+            </div>
+        </section>
+    </main>
+
+    <div id="jump-modal" class="hide fixed inset-0 z-[60] flex items-center justify-center p-6">
+        <div class="absolute inset-0 bg-zinc-950/80 backdrop-blur-sm" onclick="toggleJumpModal(false)"></div>
+        <div class="relative bg-white dark:bg-zinc-900 w-full max-w-sm rounded-[3rem] p-10 shadow-2xl border border-zinc-100 dark:border-zinc-800 animate-in">
+            <h3 class="text-2xl font-black text-center mb-2 tracking-tight">SUAL SEÇİMİ</h3>
+            <p id="jump-range-info" class="text-center text-[10px] font-bold text-zinc-400 mb-8 uppercase tracking-widest"></p>
+            <input type="number" id="jump-input-modal" class="w-full text-6xl font-black text-center p-6 bg-zinc-50 dark:bg-zinc-950 border-4 border-zinc-100 dark:border-zinc-800 rounded-3xl focus:border-indigo-500 outline-none transition-all mb-8 tabular-nums" placeholder="0">
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="toggleJumpModal(false)" class="py-5 bg-zinc-100 dark:bg-zinc-800 rounded-2xl font-black text-zinc-400 uppercase text-[10px] tracking-widest">Ləğv et</button>
+                <button onclick="handleJumpSubmit()" class="py-5 bg-indigo-600 text-white rounded-2xl font-black shadow-xl shadow-indigo-500/20 uppercase text-[10px] tracking-widest">Təsdiqlə</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js?v=3.0"></script>
+    <script>
+        // Dark Mode Logic
+        const darkModeBtn = document.getElementById('dark-mode-toggle');
+        darkModeBtn.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+        });
+        
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+</body>
+</html>
